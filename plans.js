@@ -1,4 +1,4 @@
-// V1.5 — exercícios identificados pelo equipamento e padrão, nunca pela posição na ficha.
+// V1.5.1 — exercícios identificados pelo equipamento e padrão, nunca pela posição na ficha.
 // IDs estáveis: não reutilizar um ID para outro movimento/equipamento.
 const EQUIPMENT = {
   db:'Halteres', bench:'Banco reto', cable:'Crossover / polias reguláveis',
@@ -42,11 +42,18 @@ add('db-hammer','Rosca martelo com halteres','Bíceps e tríceps','biceps',['db'
 add('cable-curl','Rosca direta na polia','Bíceps e tríceps','biceps',['cable','bar'],'10–12','Polia baixa; flexione os cotovelos junto ao corpo, sem inclinar o tronco.','pt-br/exercise/cable-bar-curl');
 add('rope-pushdown','Tríceps corda na polia','Bíceps e tríceps','triceps',['cable','rope'],'12–15','Cotovelos próximos ao tronco; estenda os braços para baixo e retorne sem mover os ombros.','pt-br/exercise/cable-rope-pushdown?model=f');
 add('rope-overhead','Tríceps francês com corda na polia','Bíceps e tríceps','triceps',['cable','rope'],'12–15','Com braços elevados em posição confortável, estenda os cotovelos sem arquear a lombar.','exercise/cable-rope-overhead-tricep-extension?model=m');
-const BASE_PLANS=[
+const LEGACY_BASE_PLANS=[
  ['db-bench','cable-low-fly','pec-deck','lat-pull','db-row','goblet','leg-curl','hip-abduction','db-shoulder','db-lateral','ez-curl','rope-pushdown'],
  ['lat-pull','cable-row','rope-pullover','db-rdl','leg-extension','hip-adduction','db-bench','cable-fly','reverse-fly','db-shrug','db-hammer','rope-overhead'],
  ['goblet','leg-extension','leg-curl','db-calf','db-bench','cable-low-fly','lat-narrow','db-row','face-pull','cable-lateral','cable-curl','rope-pushdown']
 ];
+// Ordem descendente: ombros/trapézio, tronco, braços, pernas.
+// Mantém a prioridade relativa de peitoral/costas e os exercícios de cada grupo.
+const GROUP_ORDER={'Ombros e trapézio':0,'Peitoral':1,'Costas':1,'Bíceps e tríceps':2,'Pernas':3};
+function exerciseRank(id){return GROUP_ORDER[EXERCISES[id]?.group]??4}
+function orderPlan(plan){return [...plan].sort((a,b)=>exerciseRank(a)-exerciseRank(b))}
+const PLAN_PERMUTATIONS=LEGACY_BASE_PLANS.map(plan=>plan.map((_,i)=>i).sort((a,b)=>exerciseRank(plan[a])-exerciseRank(plan[b])));
+const BASE_PLANS=LEGACY_BASE_PLANS.map((plan,d)=>PLAN_PERMUTATIONS[d].map(i=>plan[i]));
 const DEFAULT_LOCATION='vila-velha';
 const defaultLocation=()=>({name:'Vila Velha — ES',equipment:Object.keys(EQUIPMENT),plans:BASE_PLANS.map(p=>[...p])});
 const exerciseById=id=>EXERCISES[id];

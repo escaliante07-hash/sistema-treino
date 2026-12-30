@@ -1,8 +1,9 @@
-# SISTEMA TREINO — V1.5
+# SISTEMA TREINO — V1.5.1
 
 Aplicativo pessoal de musculação e acompanhamento, instalável (PWA). Os dados são mantidos no navegador/dispositivo. Os guias são locais; demonstrações externas precisam de internet.
 
 ## Novidades
+- V1.5.1: ordem das fichas de cima para baixo (ombros/trapézio, tronco, braços, pernas, esteira por último). Fichas novas e apenas abertas sem registros são reorganizadas; sessões com progresso e histórico permanecem intactos.
 - Vila Velha: fichas ABC globais de 12 exercícios, 3 séries, descanso de 120 segundos e meta de 40 minutos de esteira conforme tolerância.
 - Ciclo de 12 semanas, reiniciado na primeira sessão desta versão.
 - Continuidade pelo cursor salvo; ao terminar o descanso, passa automaticamente à próxima série ou exercício. Exercícios pulados não interrompem a sequência; podem ser retomados pela ficha ou na tela de encerramento.

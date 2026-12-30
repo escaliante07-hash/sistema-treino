@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id), app=$('app'), names=['Segunda','Quarta','Sexta'], letters=['A','B','C'];
-const STORAGE='treino-v1', SCHEMA=15;
+const STORAGE='treino-v1', SCHEMA=15, PLAN_ORDER_VERSION=1;
 const today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db, raw=localStorage.getItem(STORAGE);
@@ -15,6 +15,27 @@ function migrate(data){
  }
  data.locations??={[DEFAULT_LOCATION]:defaultLocation()};
  if(!data.locations[data.selectedLocation])data.selectedLocation=Object.keys(data.locations)[0]||DEFAULT_LOCATION;
+ // Migração independente do esquema: não reinicia o ciclo nem os registros.
+ if(data.planOrderVersion!==PLAN_ORDER_VERSION){
+  for(const loc of Object.values(data.locations)){
+   // As posições antigas podem conter substituições ou omissões (string vazia).
+   if(Array.isArray(loc.slots)&&loc.slots.length===LEGACY_BASE_PLANS.length&&loc.slots.every((slots,d)=>Array.isArray(slots)&&slots.length===LEGACY_BASE_PLANS[d].length)){
+    loc.slots=loc.slots.map((slots,d)=>PLAN_PERMUTATIONS[d].map(i=>slots[i]));
+    loc.plans=loc.slots.map(slots=>slots.filter(Boolean));
+   }else if(Array.isArray(loc.plans)){
+    loc.plans=loc.plans.map(orderPlan);
+   }
+  }
+  // Fichas apenas abertas, sem qualquer registro, podem adotar a nova sequência.
+  // Fichas em andamento ou concluídas conservam posições, séries e cursor.
+  for(const s of Object.values(data.sessions)){
+   if(s.finished||s.done||!Array.isArray(s.entries)||!s.cursor||s.cursor.restUntil||s.cursor.cardioUntil||String(s.minutes??'')!==''||
+      s.entries.some(e=>e.skipped||e.id!==e.original||e.sets?.some(Boolean)||Object.keys(e.drafts||{}).length))continue;
+   s.entries=[...s.entries].sort((a,b)=>exerciseRank(a.original)-exerciseRank(b.original));
+   s.cursor={...s.cursor,idx:0,si:0};
+  }
+  data.planOrderVersion=PLAN_ORDER_VERSION;
+ }
  return data;
 }
 function persist(){localStorage.setItem(STORAGE,JSON.stringify(db))}
